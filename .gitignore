@@ -7,5 +7,6 @@
 /tools/calibration_photos/
 /tools/competition_samples/
 /tools/motion_logs/
+/tools/measurements/
 *.pyc
 *.log

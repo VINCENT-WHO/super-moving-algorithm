@@ -61,6 +61,30 @@ class TestVision(unittest.TestCase):
         self.assertFalse(any(r.digit for r in find_rings(marker(None))))
         self.assertFalse(find_rings(np.zeros_like(marker(1))))
 
+    def test_printed_digits(self):
+        from PIL import Image,ImageDraw,ImageFont
+        from pathlib import Path
+        import os
+        directory = Path(os.environ.get("WINDIR","C:/Windows"))/"Fonts"
+        checked = 0
+        for font in ["arial.ttf","arialbd.ttf","msyh.ttc","simhei.ttf","simsun.ttc","calibri.ttf","times.ttf"]:
+            path = directory/font
+            if not path.is_file():
+                continue
+            for d in "123":
+                image = Image.fromarray(marker(None))
+                ImageDraw.Draw(image).text((110,108),d,anchor="mm",
+                                           font=ImageFont.truetype(str(path),76),fill=(20,20,20))
+                for angle in range(0,360,30):
+                    m = cv2.getRotationMatrix2D((110,110),angle,1)
+                    f = cv2.warpAffine(np.asarray(image),m,(220,220),borderValue=(245,245,245))
+                    rings = find_rings(cv2.resize(f,(160,130)))
+                    self.assertEqual([r.digit for r in rings if r.digit and r.score>=.79],
+                                     [int(d)],(font,d,angle))
+                    checked += 1
+        if not checked:
+            self.skipTest("未安装所测 Windows 字体")
+
     def test_roi(self):
         self.cfg.update(roi=[.25,.25,.75,.75],context_px=0,offset_px=[10,-6])
         pic = np.zeros((480,640,3),np.uint8)
@@ -122,6 +146,22 @@ class TestVision(unittest.TestCase):
                 self.assertEqual(trace[8],("yaw_x",p.xy))
             m.verify(i,True)
         self.assertEqual(m.state,"done")
+
+    def test_bridge(self):
+        from competition_bridge import convert, show_task
+        from competition_flow import Action
+        p = Pose(170,1,3)
+        bounds = dict(yaw=[100,210],x=[-7,3],z=[-4,6])
+        for op,val,expected in [
+            ("yaw_x",(165,-4),["arm rotate -5","arm run x 16000"]),
+            ("relative_yaw_x",(-1,.05),["arm dyaw -1","arm x 160"]),
+            ("z",4,["arm run z -3200"]),
+            ("grip","close",["arm grip close"]),
+        ]:
+            self.assertEqual([k.command for k in convert(Action(op,val,1),p,bounds)],expected)
+        with self.assertRaises(ValueError):
+            convert(Action("z",7,1),p,bounds)
+        self.assertEqual(show_task(SimpleNamespace(exchange=lambda a,b:a),CODE),"display "+CODE)
 
     def test_moved(self):
         m = Mission(CODE)

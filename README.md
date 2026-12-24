@@ -29,7 +29,7 @@ Windows 双击 [比赛视觉台](tools/start_competition.cmd)。打开相机、�
 
 入口位于 tools。competition_task.parse_task 解析，competition_vision.Vision.process 接原始 BGR，competition_flow.Mission 负责状态。示例见 [离线测试](tools/test_competition.py)。导航到 job.station 后调用 parked，传入本次唯一停车编号。每次底盘移动或重新上电立即 abort。对准时 process 的 mode、goal 取 vision_key，station_id 传 frame_token。observe 只接收当前停车期间的新鲜观测及 Pose.from_arm 的反馈。limits 是实测允许的单次 [Yaw度,X指令圈]，未标定不计算修正。
 
-每次只消费一个 Action，到位后 confirm，后续由 next_action 领取。relative_yaw_x 为相对指令，yaw_x 和 z 为绝对反馈目标，驱动适配时要转换为指令增量并校验极性。最后返回观察位，由外部 verify 确认。任务层已经可演练，尚未接导航、自动串口执行、车载显示屏或夹持传感器。真实放置精度与抓取成功率需另验。
+每次只消费一个 Action，到位后 confirm，后续由 next_action 领取。relative_yaw_x 为相对指令，yaw_x 和 z 为绝对反馈目标，驱动适配时要转换为指令增量并校验极性。最后返回观察位，由外部 verify 确认。[competition_bridge.py](tools/competition_bridge.py) 提供 convert、execute_one 和 show_task，依次用于离线换算、外部明确调用的单项执行和任务屏串口发送。bounds 必须传入 yaw、x、z 三轴实测反馈上下界。正 X/Z 指令对应反馈减小。复合动作暂按先 Yaw 后 X 串行，需实测避碰。current_park 必须由导航提供，每个子动作前后核查停车编号，动作中途移动由外部急停负责。窗口未自动接通串口、导航、车载屏或夹持传感器。真实放置精度与抓取成功率需另验。
 
 ## 离线复验
 

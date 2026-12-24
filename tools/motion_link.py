@@ -159,6 +159,7 @@ class Controller:
         self.cancel = cancel or Event()
         self.pending = bytearray()
         self.continuous = None
+        self.has_diag = False
         self.in_motion = False
         self.turn_done = False
 
@@ -219,7 +220,10 @@ class Controller:
             # 旧板也有 help，查询能力不会使电机转动。
             menu = self.exchange("help", "move ")
             self.continuous = "arm run " in menu and "arm rotate " in menu and "arm watch" in menu
+            self.has_diag = " | diag | " in menu
             self.notify("version", self.continuous)
+        if self.has_diag and not self.in_motion:
+            self.notify("log", self.exchange("diag","diag "))
         return arm, base
 
     def wait(self, seconds):
@@ -323,6 +327,8 @@ class Controller:
         while monotonic()<end:
             self.wait(.16)
             b=self.base()
+            if self.has_diag and (not active or b.state in (0,3,4)):
+                self.notify("log",self.exchange("diag","diag "))
             moved = start.yaw-b.yaw if turn else b.x if plan.kind=="forward" else b.y
             unit = "°" if turn else "cm"
             self.notify("progress", (moved/plan.value, f"实测 {moved:+.2f} / 目标 {plan.value:+.2f} {unit}"))

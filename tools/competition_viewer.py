@@ -223,7 +223,7 @@ class Window:
             cv2.rectangle(im,(l,t),(r-1,b-1),(218,203,70),1)
             cv2.drawMarker(im,tuple(map(round,aim)),(255,255,255),0,22,2)
             a = res.alignment
-            self.summary.set(("对准稳定" if a.ready else "正在对准")+
+            self.summary.set(("静态图演示" if isinstance(self.source,str) and Path(self.source).suffix.lower() in (".jpg",".png",".bmp",".jpeg") else "对准稳定" if a.ready else "正在对准")+
                              f"   Δu {a.error[0]:+.1f}   Δv {a.error[1]:+.1f} px" if a else "目标缺失、重复或置信度不足")
         lines = []
         for o in res.items:

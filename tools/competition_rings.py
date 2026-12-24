@@ -1,6 +1,8 @@
 """从同心环的径向明暗变化验圈，独立读取内圈数字。坐标均在传入的图像内。"""
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
+import os
 import math
 
 import cv2
@@ -32,6 +34,27 @@ def _unit(binary):
     return v/max(1.,float(np.linalg.norm(v)))
 
 
+def _local_glyphs(digit):
+    # 可选系统字形只在本机渲染；未安装的字体跳过。
+    from PIL import Image, ImageDraw, ImageFont
+    fonts = Path(os.environ.get("WINDIR","C:/Windows"))/"Fonts"
+    paths = [fonts/name for name in ("arial.ttf","arialbd.ttf","msyh.ttc","simsun.ttc",
+                                     "simhei.ttf","calibri.ttf","times.ttf")]
+    paths.extend(Path("/usr/share/fonts/truetype")/name for name in (
+        "dejavu/DejaVuSans.ttf","dejavu/DejaVuSerif.ttf",
+        "liberation2/LiberationSans-Regular.ttf","liberation2/LiberationSerif-Regular.ttf"))
+    for path in paths:
+        if not path.is_file():
+            continue
+        try:
+            font = ImageFont.truetype(str(path),76)
+        except OSError:
+            continue
+        glyph = Image.new("L",(104,104))
+        ImageDraw.Draw(glyph).text((52,51),digit,fill=255,anchor="mm",font=font)
+        yield np.asarray(glyph)
+
+
 @lru_cache(maxsize=1)
 def _digits():
     bank = []
@@ -46,6 +69,9 @@ def _digits():
                 cv2.putText(img,digit,(52-w//2,52+h//2),font,scale,255,thick,cv2.LINE_AA)
                 for angle in range(0,360,10):
                     row.append(_unit(cv2.warpAffine(img,cv2.getRotationMatrix2D((52,52),angle,1),(104,104))))
+        for img in _local_glyphs(digit):
+            for angle in range(0,360,10):
+                row.append(_unit(cv2.warpAffine(img,cv2.getRotationMatrix2D((52,52),angle,1),(104,104))))
         bank.append(row)
     return np.array(bank, np.float32)
 
@@ -59,8 +85,15 @@ def _digit(patch):
     mask = np.uint8((patch < (dark+light)*.5) & disk)*255
     # 去掉图纸中的细尺寸线，同时保留数字主笔画。
     cleaned = cv2.morphologyEx(mask,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
+    options = [_classify(mask)]
     if np.count_nonzero(cleaned) > .45*np.count_nonzero(mask):
-        mask = cleaned
+        options.append(_classify(cleaned))
+    if len({d for d,s in options if d and s>=.79})>1:
+        return None,0.
+    return max(options,key=lambda v:(v[0] is not None,v[1]))
+
+
+def _classify(mask):
     num, labels, stats, centers = cv2.connectedComponentsWithStats(mask)
     if num <= 1:
         return None,0.

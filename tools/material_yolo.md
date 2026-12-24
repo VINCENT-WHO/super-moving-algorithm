@@ -4,7 +4,7 @@
 
 - 如果只检测到一个名为 USB Camera 的设备，会自动打开它。其他情况请在下拉列表选择设备并点“打开摄像头”。设备编号取决于当前连接。先启动后插相机时点“刷新设备”，再打开。若提示占用，先关闭相机预览或其他使用相机的窗口。
 - “打开视频”用于回放本地录像。首次加载模型需要几秒。按 Esc、Q 或关闭窗口退出。
-- 彩色椭圆是当帧拟合的顶面，橙圈是原始中心，十字是输出中心。表格的 u、v 是输出坐标，最右一列是原始坐标。单位为原图像素，原点在左上角，u 向右、v 向下。
+- 彩色椭圆是当帧拟合的顶面，橙圈是原始中心，十字是输出中心。表格的 u、v 是输出坐标，最右一列是原始坐标。使用 competition.json，默认先旋转 180° 再按 ROI 识别，紫菱形表示预测点。单位为正向全图像素，原点在左上角，u 向右、v 向下。
 - 状态栏显示实际画面分辨率、检测耗时和显示帧率。默认摄像头请求 640 × 480。中心坐标是未经手眼标定的图像测量值，置信度无法保证圆心误差。
 - 模型位于 [models/material_top_v1_1/best.pt](../models/material_top_v1_1/best.pt)，来自正式训练 arm_top_01 的最佳权重。使用 CPU 离线推理，输入尺寸 640。按每个实例的原图掩膜找最大外轮廓，再调用 OpenCV fitEllipse 拟合。
 - 在 [material_yolo.json](material_yolo.json) 中调整 confidence（默认 0.25）或 iou（非极大值抑制阈值，默认 0.7），保存后点“重载参数”，当前视频会重新开始。原有 [HSV 识别入口](start_material_detection.cmd) 仍可使用。
@@ -30,7 +30,7 @@
 
 ## 在其他算法里调用
 
-从 tools 目录导入识别器。只创建一次实例，循环调用 detect(frame)，其中 frame 是 OpenCV BGR 图像。
+直接调用底层识别器不会旋转或裁剪，比赛流程请使用 competition_vision.Vision。下面从 tools 目录导入底层识别器。只创建一次实例，循环调用 detect(frame)，其中 frame 是 OpenCV BGR 图像。
 
 ~~~python
 from material_yolo import YoloMaterialDetector
