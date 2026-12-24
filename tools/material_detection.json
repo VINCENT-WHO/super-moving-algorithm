@@ -1,0 +1,153 @@
+{
+  "reference_size": [
+    640,
+    480
+  ],
+  "roi": [
+    0.0,
+    0.2,
+    1.0,
+    1.0
+  ],
+  "min_component_area": 450,
+  "radius_min": 24,
+  "radius_max": 43,
+  "expected_radius": 35,
+  "hough_edge_threshold": 60,
+  "hough_perfectness": 0.65,
+  "min_color_fraction": 0.65,
+  "min_edge_support": 0.45,
+  "min_score": 0.7,
+  "colors": [
+    {
+      "key": "red",
+      "name": "红色",
+      "bgr": [
+        80,
+        80,
+        255
+      ],
+      "ranges": [
+        [
+          [
+            0,
+            60,
+            35
+          ],
+          [
+            2,
+            255,
+            255
+          ]
+        ],
+        [
+          [
+            169,
+            60,
+            35
+          ],
+          [
+            179,
+            255,
+            255
+          ]
+        ]
+      ]
+    },
+    {
+      "key": "blue",
+      "name": "深蓝",
+      "bgr": [
+        255,
+        150,
+        60
+      ],
+      "ranges": [
+        [
+          [
+            103,
+            95,
+            35
+          ],
+          [
+            121,
+            255,
+            255
+          ]
+        ]
+      ]
+    },
+    {
+      "key": "green",
+      "name": "绿色",
+      "bgr": [
+        80,
+        245,
+        80
+      ],
+      "ranges": [
+        [
+          [
+            48,
+            85,
+            25
+          ],
+          [
+            85,
+            255,
+            255
+          ]
+        ]
+      ]
+    },
+    {
+      "key": "yellow",
+      "name": "黄色",
+      "bgr": [
+        30,
+        230,
+        255
+      ],
+      "ranges": [
+        [
+          [
+            19,
+            75,
+            60
+          ],
+          [
+            34,
+            255,
+            255
+          ]
+        ]
+      ]
+    },
+    {
+      "key": "cyan",
+      "name": "浅青蓝",
+      "bgr": [
+        255,
+        235,
+        80
+      ],
+      "ranges": [
+        [
+          [
+            88,
+            25,
+            70
+          ],
+          [
+            102,
+            165,
+            255
+          ]
+        ]
+      ]
+    }
+  ],
+  "highlight_saturation_max": 90,
+  "highlight_value_min": 180,
+  "max_highlight_fraction": 0.35
+}

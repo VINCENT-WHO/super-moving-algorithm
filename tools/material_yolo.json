@@ -1,0 +1,10 @@
+{
+  "weights": "models/material_top_v1_1/best.pt",
+  "confidence": 0.25,
+  "iou": 0.7,
+  "kalman": {
+    "enabled": true,
+    "q": 0.08,
+    "r": 1.0
+  }
+}

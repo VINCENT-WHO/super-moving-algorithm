@@ -1,0 +1,11 @@
+/.venv/
+/NJUST-Kraftwerk-smcarry-ecctrl/
+/datasets/
+**/__pycache__/
+**/Ultralytics/
+/tools/recognition_videos/
+/tools/calibration_photos/
+/tools/competition_samples/
+/tools/motion_logs/
+*.pyc
+*.log

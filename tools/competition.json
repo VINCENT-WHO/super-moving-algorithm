@@ -1,0 +1,27 @@
+{
+  "rotate_180": true,
+  "roi": [0.05, 0.06, 0.95, 0.94],
+  "context_px": 32,
+  "offset_px": [0, 0],
+  "lead_ms": 60,
+  "min_conf": 0.55,
+  "min_digit_score": 0.79,
+  "stable_frames": 4,
+  "tolerance_px": 4,
+  "max_gap_s": 0.25,
+  "calibration": {
+    "material": null,
+    "ring": null,
+    "stack": null
+  },
+  "poses": {
+    "turn": null,
+    "slots": [null, null, null],
+    "safe_z": null,
+    "pick_z": null,
+    "retrieve_z": null,
+    "process_z": null,
+    "store_z": null,
+    "stack_z": null
+  }
+}

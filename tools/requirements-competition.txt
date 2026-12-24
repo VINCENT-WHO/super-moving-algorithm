@@ -1,0 +1,4 @@
+-r requirements-camera.txt
+ultralytics==8.4.87
+numpy
+pyserial
